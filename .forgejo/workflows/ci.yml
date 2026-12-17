@@ -1,0 +1,29 @@
+name: Odin CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: codeberg-tiny-lazy
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Odin
+        run: |
+          archive=/tmp/odin.tar.gz
+          curl -fsSL https://github.com/odin-lang/Odin/releases/download/dev-2026-12/odin-linux-amd64-dev-2026-12.tar.gz -o "$archive"
+          echo "ba6a84b22abf05827792352b859a573ddca5c25c7fd1743ca9194609b11fec01  $archive" | sha256sum --check
+          mkdir -p "$HOME/odin"
+          tar -xzf "$archive" -C "$HOME/odin"
+          odin_bin="$(find "$HOME/odin" -type f -name odin -perm /111 -print -quit)"
+          test -n "$odin_bin"
+          echo "$(dirname "$odin_bin")" >> "$GITHUB_PATH"
+          "$odin_bin" version
+
+      - name: Build
+        run: |
+          mkdir -p build
+          odin build . -out:build/aof
