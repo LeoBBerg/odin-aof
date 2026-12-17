@@ -32,3 +32,6 @@ jobs:
         run: |
           mkdir -p build
           odin build . -out:build/aof
+
+      - name: test
+        run: odin test .
